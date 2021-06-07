@@ -86,7 +86,53 @@ parameters:
 
 #### Конфигурационный файл параметров IP ядра
 
+Формат файла конфигурации IP ядер содержит три раздела: `import`, `type`, `config`. Пример:
+
+```yaml
+#
+#  pll.yml
+#
+import : clk
+
+type  : clk_wiz
+
+config:
+    PRIMITIVE                  : PLL
+    PRIM_IN_FREQ               : = clk.REF_CLK
+    CLKOUT1_REQUESTED_OUT_FREQ : = clk.MAIN_CLK
+    USE_LOCKED                 : true
+    USE_RESET                  : false
+    USE_SAFE_CLOCK_STARTUP     : true
+```
+
+Правила действуют те же самые, что и для файлов параметров (импорт и подстановки-выражения). Раздел `type` необходим для указания типа IP ядра, а раздел `config` — это то, что определяет собственно свойства IP ядра.
+
 #### Список файлов
 
+Конфигурационный файл, содержащий список исходных файлов, содержит один раздел `sources`, в котором перечислены исходные файлы с путями, указанными от корневой директории проекта — той, где находится файл `SConstruct`. Пример:
 
+```yaml
+sources:
+    - lib/pf.sv
+    - lib/axi.sv
+    - lib/axi/axi_data_shift.sv
+    - lib/axi/axi_rd_crossbar.sv
+    - lib/axi/axi_wr_crossbar.sv
+    - lib/fifo/fifo_sc.sv
+    - lib/fifo/fifo_dc.sv
+    - lib/mem/infer/block_ram.sv
+    - lib/mem/infer/distributed_ram.sv
+    - lib/mem/infer/distributed_rom.sv
+
+    - src/syn/top.sv
+    - src/syn/core.sv
+    - src/syn/task_loader.sv
+    - src/syn/task_manager.sv
+    - src/syn/pcie/axi4lite_adapter.sv
+    ...
+```
+
+Такие файлы могут содержать списки файлов любого типа: HDL, констрейны.
+
+### Использование конфигурационных файлов
 
