@@ -70,7 +70,6 @@ USER_DEFINED_PARAMS   | Пользовательские параметры, п�
 
 Генерирует `Tcl` скрипт, с помощью которого создаётся IP ядро. 
 
-
 ***
 
 ### IpCreateScripts
@@ -79,5 +78,42 @@ USER_DEFINED_PARAMS   | Пользовательские параметры, п�
 
 Генерирует `Tcl` скрипты для создания IP ядер из списка конфигурационных файлов. Создаёт скрипты по схеме `<name>-create.tcl`.
 
+***
+### IpSynScript
+***
+### IpSynScripts
+***
+### IpCreate
+***
+### CreateIps
+***
+### IpSyn
+***
+### CreateIps
+***
+### CfgParamsHeader
+***
+###  CreateCfgParamsHeader
+***
+### CfgParamsTcl
+***
+### CreateCfgParamsTcl
+***
+### VivadoProject
+***
+### CreateVivadoProject
+***
+### SynthVivadoProject
+***
+### LaunchSynthVivadoProject
+***
+### ImplVivadoProject
+***
+### LaunchImplVivadoProject
+***
+### OpenVivadoProject
+***
+### LaunchOpenVivadoProject
+***
 
 ## Tool 'questa'
