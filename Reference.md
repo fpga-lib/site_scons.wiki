@@ -2,9 +2,9 @@
 
 Раздел содержит краткое описание переменных [сборочного окружения](https://github.com/fpga-lib/site_scons/wiki/%D0%A1%D1%86%D0%B5%D0%BD%D0%B0%D1%80%D0%B8%D0%B8-%D1%81%D0%B1%D0%BE%D1%80%D0%BA%D0%B8#%D0%A1%D0%B1%D0%BE%D1%80%D0%BE%D1%87%D0%BD%D0%BE%D0%B5-%D0%BE%D0%BA%D1%80%D1%83%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5-construction-environment) (СО) и других средств, необходимых для работы системы сборки. Пользовательский скрипт, содержащий сценарии сборки, может изменять значения переменных СО по своему усмотрению в целях более тонкой настройки или для удовлетворения личных предпочтений.
 
-## Tool 'vivado'
+# Tool 'vivado'
 
-### Environment variables
+## Environment variables
 
 ```python
 #-------------------------------------------------------------------------------
@@ -15,7 +15,7 @@ XILINX_VIVADO = os.environ['XILINX_VIVADO']
 VIVADO        = os.path.join(XILINX_VIVADO, 'bin', 'vivado')
 ```
 
-#### Переменные общего назначения
+### Переменные общего назначения
 
 Name            | Description                            | Default value
 ----------------|----------------------------------------|-----
@@ -30,7 +30,7 @@ SYN_TRACE | Опция управления трассировкой коман�
 SYN_JOURNAL | Опция ведения журнала | ' -nojournal'
 VERBOSE | Управляет печатью полной командной строки выполняемого действия | True
 
-#### Директории и пути
+### Директории и пути
 
 Name            | Description                            | Default value
 ----------------|----------------------------------------|-----
@@ -43,11 +43,11 @@ INC_PATH | Список путей, в которых производится �
 IP_SCRIPT_DIRNAME     | Имя директории, в которую помещаются скрипты для обслуживания IP ядер | '_script'
 
 
-#### Расширения файлов
+### Расширения файлов
 
 Name            | Description                            | Default value
 ----------------|----------------------------------------|-----
-CONFIG_SUFFIX         | конфигурационные файлов  | 'yml'
+CONFIG_SUFFIX         | конфигурационные файлы  | 'yml'
 TOOL_SCRIPT_SUFFIX    | скрипты  | 'tcl'
 IP_CORE_SUFFIX        | IP ядра  | 'xci'
 DCP_SUFFIX            | Design Checkpoint. Архив, содержащий результат работы САПР: синтезированный проект, разведённый, синтезированное IP ядро и т.п.  | 'dcp'
@@ -60,15 +60,24 @@ V_HEADER_SUFFIX       | Verilog header  | 'vh'
 SV_HEADER_SUFFIX      | SystemVerilog header  | 'svh'
 USER_DEFINED_PARAMS   | Пользовательские параметры, передаваемые на этап создания проекта САПР путём создания соответствующих переменных в скрипте, который создаёт проект Vivado  | {}
 
-### Builders
+## Builders
 
-#### IpCreateScript
+***
+
+### IpCreateScript
+
+<ins>True builder</ins>
 
 Генерирует `Tcl` скрипт, с помощью которого создаётся IP ядро. 
 
-Name            | Description                            | Note
-----------------|----------------------------------------|-----
-IpCreateScript  | Generates script that creates IP core  | True builder
-IpCreateScripts | Generates create IP scripts from IP list | Pseudo-builder
 
-### Tool 'questa'
+***
+
+### IpCreateScripts
+
+<ins>Pseudo-builder</ins> 
+
+Генерирует `Tcl` скрипты для создания IP ядер из списка конфигурационных файлов. Создаёт скрипты по схеме `<name>-create.tcl`.
+
+
+## Tool 'questa'
