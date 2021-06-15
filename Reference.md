@@ -36,6 +36,7 @@ Name            | Description                            | Default value
 ----------------|----------------------------------------|-----
 ROOT_PATH | Корневая директория проекта | os.path.abspath(str(Dir('#')))
 CFG_PATH | Директория текущего сборочного варианта | os.path.abspath(os.curdir)
+SETTINGS_SEARCH_PATH | Список путей, по которым осуществляется поиск конфигурационных файлов во время работы сканера (обработка секции `import` в конфигурационных файлах | env['CFG_PATH']
 BUILD_SRC_PATH | Директория, куда помещаются сгенерированные исходные файлы (*.svh, *.tcl) | os.path.join(root_dir, 'build', os.path.basename(cfg_name), 'src')
 BUILD_SYN_PATH | Директория, в которой создаётся исполнительное окружение для синтеза (проект, IP ядра и т.п.) | os.path.join(root_dir, 'build', os.path.basename(cfg_name), 'syn')
 IP_OOC_PATH | Директория для IP ядер, скриптов, библиотеки симуляционных моделей | os.path.join(env['BUILD_SYN_PATH'], 'ip_ooc')
@@ -77,7 +78,7 @@ USER_DEFINED_PARAMS   | Пользовательские параметры, п�
 ### IpCreateScripts
 <ins>Pseudo-builder</ins> 
 
-Генерирует `Tcl` скрипты для создания IP ядер из списка конфигурационных файлов. Создаёт скрипты по схеме `<name>-create.tcl`.
+Генерирует `Tcl` скрипты для создания IP ядер из списка конфигурационных файлов. Создаёт скрипты по схеме `<name>-create.tcl`. Использует билдер `IpCreateScript`.
 
 Пример использования:
 
@@ -97,7 +98,7 @@ IP_Create_Scripts = envx.IpCreateScripts(ip)
 ### IpSynScripts
 <ins>Pseudo-builder</ins> 
 
-Генерирует `Tcl` скрипты для синтеза IP ядер из списка конфигурационных файлов. Создаёт скрипты по схеме `name-syn.tcl`.
+Генерирует `Tcl` скрипты для синтеза IP ядер из списка конфигурационных файлов. Создаёт скрипты по схеме `<name>-syn.tcl`. Использует билдер `IpSynScript`.
 
 Пример использования:
 
@@ -117,7 +118,7 @@ IP_Syn_Scripts = envx.IpSynScripts(ip)
 ### CreateIps
 <ins>Pseudo-builder</ins> 
 
-Создаёт IP ядра по списку скриптов, сгенерированны с помощью `IpCreateScripts`.
+Создаёт IP ядра по списку скриптов, сгенерированны с помощью `IpCreateScripts`. Использует билдер `IpCreate`.
 
 Пример использования:
 
@@ -135,7 +136,7 @@ IP_Cores = envx.CreateIps(IP_Create_Scripts)
 ### SynIps
 <ins>Pseudo-builder</ins> 
 
-Синтезирует IP ядра, используя в качестве зависимостей скрипты, созданные `IpSynScrips` и файлы самих IP ядер.
+Синтезирует IP ядра, используя в качестве зависимостей скрипты, созданные `IpSynScrips` и файлы самих IP ядер. Использует билдер `IpSyn`.
 
 Пример использования:
 
@@ -169,7 +170,6 @@ CfgParamsHeader = envx.CreateCfgParamsHeader(os.path.join(envx['BUILD_SRC_PATH']
 
 Создаёт `Tcl` файл с параметрами, взятыми из указанных конфигурационных файлов.
 
-
 ***
 ### CreateCfgParamsTcl
 <ins>Pseudo-builder</ins> 
@@ -192,7 +192,7 @@ CfgParamsTcl = envx.CreateCfgParamsTcl(os.path.join(envx['BUILD_SRC_PATH'], 'cfg
 ### CreateVivadoProject
 <ins>Pseudo-builder</ins> 
 
-Принимает в качестве зависимостей исходные файлы HDL, файлы констрейнов и IP ядер. Генерирует имя целевого файла, обрабатывает список зависимостей, формируя полные (абсолютные) пути для каждого файла HDL и констрейнов, подготавливает результирующий список и вызывает билдер `VivadoProject`.
+Принимает в качестве зависимостей исходные файлы HDL, файлы констрейнов и IP ядер. Генерирует имя целевого файла, обрабатывает список зависимостей, формируя полные (абсолютные) пути для каждого файла HDL и констрейнов, подготавливает результирующий список и вызывает билдер `VivadoProject`. Целевым файлом является `<project name>.prj`, который является копией `project name>.xpr`. Такое решение используется по той причине, что САПР Vivado в процессе работы постоянно изменяет `xpr` файл, что делает его непригодным в качестве цели для системы сборки. С другой стороны, целевой файл должен быть релевантным к изменениям настроек проекта, т.к. система сборки проверяет актуальность файла по MD хэшу. Копия файла проекта достаточно хорошо отвечает вышеперечисленным требованиям.
 
 Пример использования:
 
@@ -208,39 +208,64 @@ VivadoProject = envx.CreateVivadoProject(xpr_deps , IP_Cores)
 ### SynthVivadoProject
 <ins>True builder</ins>
 
+Выполняет синтез проекта. Целевым файлом является `<top name>`.dcp, расположенный в `<project name>.runs/synth_1`.
+
 ***
 ### LaunchSynthVivadoProject
 <ins>Pseudo-builder</ins> 
 
+Осуществляет подготовку и запуск проекта на синтез. Принимает в качестве зависимостей целевой файл проекта и перечень исходных файлов, который может быть представлен в виде строки с именами файлов, разделёнными пробелом, либо в виде списка. Запускает билдер `SynthVivadoProject`.
+
 Пример использования:
 
 ```python
-```
+src_syn  = read_sources('src_syn.yml')
+xdc      = read_sources('xdc.yml')
+...
+syn_deps = src_syn + xdc
+...
+VivadoProject      = envx.CreateVivadoProject(xpr_deps , IP_Cores)
+...
+SynthVivadoProject = envx.LaunchSynthVivadoProject(VivadoProject, syn_deps)
 
+```
 ***
 ### ImplVivadoProject
 <ins>True builder</ins>
+
+Производит этапы размещения и разводки проекта (place and route). Целевым файлом является битстрим `<project name>.runs/impl_1/<top level>.bit`
 
 ***
 ### LaunchImplVivadoProject
 <ins>Pseudo-builder</ins> 
 
+Выполняет формирование целевого пути и запускает билдер `ImplVivadoProject`.
+
 Пример использования:
 
 ```python
+SynthVivadoProject = envx.LaunchSynthVivadoProject(VivadoProject, syn_deps)
+ImplVivadoProject  = envx.LaunchImplVivadoProject(SynthVivadoProject)
 ```
 
 ***
 ### OpenVivadoProject
 <ins>True builder</ins>
 
+Запускает САПР Vivado в графическом режиме с переходом в директорию проекта и загрузкой проекта. При этом проверяются зависимости и при необходимости выполняется сборка по всей цепочке. Типовой сценарий построен так, что при запуске проекта в графическом режиме проверяется актуальность целевого файла проекта и целевых файлов синтезированных IP ядер. Смысл этого в том, чтобы когда проект запущен в графическом режиме, все "пререквизиты" (проект и IP ядра)  были в актуальном состоянии, и пользователь сразу мог приступить к синтезу проекта, не ожидая завершение посторонних заданий (которые в том числе "засоряют" лог сообщений), и, самое главное, чтобы всё требуемое было в актуальном состоянии, чтобы пользователю не нужно было следить за этим, поменяв тот или иной параметр [сборочного варианта](https://github.com/fpga-lib/site_scons/wiki/Build-Variants).
+
 ***
 ### LaunchOpenVivadoProject
 <ins>Pseudo-builder</ins> 
 
+Запускает билдер `OpenVivadoProject` с фиктивной целью, что вынуждает билдер всегда включать цель в граф зависимостей как находящуюся в неактуальном состоянии.
+
 Пример использования:
 
 ```python
+VivadoProject      = envx.CreateVivadoProject(xpr_deps , IP_Cores)
+...
+OpenVivadoProject  = envx.LaunchOpenVivadoProject(VivadoProject)
 ```
 
 ***
