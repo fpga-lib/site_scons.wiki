@@ -1,5 +1,12 @@
 # Reference
 
+TODO: 
+
+* Add support for SETTINGS_SEARCH_PATH
+* Fix symlink paths for *.scons files (abs -> relative)
+* add env['VOPT_FLAGS'] = '' before "if 'vivado' in env['TOOLS']: env['VOPT_FLAGS'] = ' glbl'" (questa tool)
+* replace path 'str(env.Dir('#')) to 'root_dir' for SIM_CMD_SCRIPT (questa tool)
+
 Раздел содержит краткое описание переменных [сборочного окружения](https://github.com/fpga-lib/site_scons/wiki/%D0%A1%D1%86%D0%B5%D0%BD%D0%B0%D1%80%D0%B8%D0%B8-%D1%81%D0%B1%D0%BE%D1%80%D0%BA%D0%B8#%D0%A1%D0%B1%D0%BE%D1%80%D0%BE%D1%87%D0%BD%D0%BE%D0%B5-%D0%BE%D0%BA%D1%80%D1%83%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5-construction-environment) (СО) и других средств, необходимых для работы системы сборки. Пользовательский скрипт, содержащий сценарии сборки, может изменять значения переменных СО по своему усмотрению в целях более тонкой настройки или для удовлетворения личных предпочтений.
 
 # Tool 'vivado'
@@ -270,4 +277,63 @@ OpenVivadoProject  = envx.LaunchOpenVivadoProject(VivadoProject)
 
 ***
 
-## Tool 'questa'
+# Tool 'questa'
+
+## Environment variables
+
+### Copy of external environment variables
+
+
+
+```python
+env['ENV']['CAD']     = os.environ['CAD']
+env['ENV']['DISPLAY'] = os.environ['DISPLAY']
+env['ENV']['HOME']    = os.environ['HOME']
+```
+
+### Переменные общего назначения
+
+```python
+root_dir = str(env.Dir('#'))
+cfg_name = os.path.abspath(os.curdir)
+```
+Name            | Description                            | Default value
+----------------|----------------------------------------|-----
+TESTBENCH_NAME       |  |'top_tb'
+CFG_NAME             |  | cfg_name
+IP_SIMLIB_NAME       |  | 'ipsimlib'
+SIM_WORKLIB_NAME     |  | 'wlib'
+SIM_CMD_SCRIPT       |  | os.path.abspath(search_file('questa.tcl', root_dir))
+SIM_SCRIPT_SUFFIX    |  | 'do'
+
+### Внешние инструменты
+
+Name            | Description                            | Default value
+----------------|----------------------------------------|-----
+VLOGCOM              |  | os.path.join(QUESTA, 'vlog')
+VLIBCOM              |  | os.path.join(QUESTA, 'vlib')
+VMAPCOM              |  | os.path.join(QUESTA, 'vmap')
+VSIMCOM              |  | os.path.join(QUESTA, 'vsim')
+QUESTA               |  | os.path.join(MENTOR, 'questa.sh')
+VERBOSE              |  | True       
+VLOG_FLAGS           |  | ' -incr -sv -mfcu'
+VLOG_OPTIMIZATION    |  | ' -O5'
+env['VOPT_FLAGS']    |  | ''
+
+if 'vivado' in env['TOOLS']:
+    env['VOPT_FLAGS'] = ' glbl'
+
+
+### Директории и пути
+
+Name            | Description                            | Default value
+----------------|----------------------------------------|-----
+SIM_INC_PATH         |  | ''
+BUILD_SIM_PATH       |  | os.path.join(root_dir, 'build', os.path.basename(cfg_name), 'sim')
+IP_SIMLIB_PATH       |  | os.path.join(env['IP_OOC_PATH'], env['IP_SIMLIB_NAME'])
+IP_SIM_SRC_LIST_PATH |  | os.path.join(root_dir, 'site_scons', 'ip_simsrc_list_xilinx')
+
+
+
+
+
