@@ -88,6 +88,19 @@ DIFF_REFCLK : = ''
 ```tcl
 set DIFF_REFCLK  ""
 ```
+Также существует специальный синтаксис для описания сток в кавычках, что бывает необходимым при определении макросов со строковыми значениями:
+
+```python
+CAPABILITY_STRUCTURE_INIT_FILE : = '`'+ os.path.join(dirpath.BUILD, 'src', 'capstruct.vhex')+'`'
+```
+
+что в результате даёт:
+
+```verilog
+`define CAPABILITY_STRUCTURE_INIT_FILE   "/opt/ssd/pro/katun2/build/kcu116/src/capstruct.vhex"
+```
+
+
 ***
 
 
