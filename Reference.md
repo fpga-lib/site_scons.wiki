@@ -274,30 +274,44 @@ OpenVivadoProject  = envx.LaunchOpenVivadoProject(VivadoProject)
 
 ## Environment variables
 
-Внешние переменные окружения, необходимые для работы инструмента:
+Пользовательский скрипт должен предоставить следующие внешние переменные окружения, необходимые для работы инструмента:
+
+Name                 | Description                            | Default value
+---------------------|----------------------------------------|-----
+QUESTABIN            | Путь до директории с бинарными файлами симулятора (vlog, vlib, vmap) | None
+QUESTASIM            | Команда (скрипт) для запуска симулятора в графическом режиме         | None
+
+Обе переменные проверяются при запуске, и если любая из них не определена, сборочная система завершает работу с ошибкой. Определить обе переменные удобно в корневом скрипте `SConstruct`, например:
 
 ```python
 #-------------------------------------------------------------------------------
 #
-#    External Environment
+#    Environment
 #
-MENTOR        = os.environ['MENTOR']
-QUESTA        = os.path.join(MENTOR, 'questa', 'questasim', 'bin')
-XILINX_VIVADO = os.environ['XILINX_VIVADO']
+MENTOR = os.environ['MENTOR']
+
+envx = Environment() #( tools = {} )
+
+envx['ENV']['PATH']    = os.environ['PATH']
+envx['ENV']['CAD']     = os.environ['CAD']
+envx['ENV']['DISPLAY'] = os.environ['DISPLAY']
+envx['ENV']['HOME']    = os.environ['HOME']
+envx['QUESTABIN']      = os.path.join(MENTOR, 'questa', 'questasim', 'bin')
+envx['QUESTASIM']      = os.path.join(MENTOR, 'questa.sh')
 ```
 
-Запуск инструмента в графическом режиме осуществляется с помощью скрипта `questa.sh` приблизительно такого содержания:
+В данном примере запуск инструмента в графическом режиме осуществляется с помощью скрипта `questa.sh` приблизительно такого содержания:
 
 ```
 #!/bin/sh
 
-export MGLS_LICENSE_FILE=$CAD/<path-to-license-file>
-$CAD/<path-to-bin-dir>/vsim $@
+export MGLS_LICENSE_FILE=<path-to-license-file>
+<path-to-bin-dir>/vsim $@
 ```
 
-### Copy of external environment variables
+### Вспомогательный командный скрипт
 
-Симулятор используется в non-project режиме, и управляется из консоли (transcript window). Доступные действия:
+Симулятор используется в non-project режиме и управляется из консоли (transcript window). Доступные действия:
 
 * Compile Work Library, команда консоли 'c';
 * Start simulation, команда консоли 's [cfg]', где `cfg` — имя конфигурации, которая есть простой `do` скрипт (`Tcl`) с перечислением команд, которые требуется запустить после остановки прогона симулятора;
@@ -329,9 +343,8 @@ VLOGCOM              | компилятор языка `Verilog/SystemVerilog`| 
 VLIBCOM              | утилита создания библиотеки | os.path.join(QUESTA, 'vlib')
 VMAPCOM              | утилита, выполняющая отображение логического имени библиотеки на физический файл | os.path.join(QUESTA, 'vmap')
 VSIMCOM              | симулятор | os.path.join(QUESTA, 'vsim')
-QUESTA               | скрипт запуска симулятора в графическом режиме | os.path.join(MENTOR, 'questa.sh')
 VERBOSE              | управляет печатью команд при запуске целей на сборку | True       
-VLOG_FLAGS           | опции комплятора языков `Verilog/SystemVerilog` | ' -incr -sv -mfcu'
+VLOG_FLAGS           | опции комиплятора языков `Verilog/SystemVerilog` | ' -incr -sv -mfcu'
 VLOG_OPTIMIZATION    | опции оптимизации компилятора языков `Verilog/SystemVerilog` | ' -O5'
 env['VOPT_FLAGS']    | опции `vopt` | ''
 
