@@ -63,7 +63,7 @@ USER_DEFINED_PARAMS   | Пользовательские параметры, п�
 
 ***
 
-### IpCreateScript
+### `IpCreateScript`
 
 <ins>True builder</ins>
 
@@ -71,7 +71,7 @@ USER_DEFINED_PARAMS   | Пользовательские параметры, п�
 
 ***
 
-### IpCreateScripts
+### `IpCreateScripts`
 <ins>Pseudo-builder</ins> 
 
 Генерирует `Tcl` скрипты для создания IP ядер из списка конфигурационных файлов. Создаёт скрипты по схеме `<name>-create.tcl`. Использует билдер `IpCreateScript`.
@@ -85,13 +85,13 @@ IP_Create_Scripts = envx.IpCreateScripts(ip)
 ```
 
 ***
-### IpSynScript
+### `IpSynScript`
 <ins>True builder</ins>
 
 Генерирует скрипт для out-of-context синтеза IP ядра.
 
 ***
-### IpSynScripts
+### `IpSynScripts`
 <ins>Pseudo-builder</ins> 
 
 Генерирует `Tcl` скрипты для синтеза IP ядер из списка конфигурационных файлов. Создаёт скрипты по схеме `<name>-syn.tcl`. Использует билдер `IpSynScript`.
@@ -105,13 +105,13 @@ IP_Syn_Scripts = envx.IpSynScripts(ip)
 ```
 ***
 
-### IpCreate
+### `IpCreate`
 <ins>True builder</ins>
 
 Создаёт IP ядро.
 
 ***
-### CreateIps
+### `CreateIps`
 <ins>Pseudo-builder</ins> 
 
 Создаёт IP ядра по списку скриптов, сгенерированны с помощью `IpCreateScripts`. Использует билдер `IpCreate`.
@@ -123,13 +123,13 @@ IP_Cores = envx.CreateIps(IP_Create_Scripts)
 ```
 
 ***
-### IpSyn
+### `IpSyn`
 <ins>True builder</ins>
 
 Синтезирует IP ядро в режиме out-of-context.
 
 ***
-### SynIps
+### `SynIps`
 <ins>Pseudo-builder</ins> 
 
 Синтезирует IP ядра, используя в качестве зависимостей скрипты, созданные `IpSynScrips` и файлы самих IP ядер. Использует билдер `IpSyn`.
@@ -141,13 +141,13 @@ IP_OOC_Syn = envx.SynIps(IP_Syn_Scripts, IP_Cores)
 ```
 
 ***
-### CfgParamsHeader
+### `CfgParamsHeader`
 <ins>True builder</ins>
 
 Создаёт HDL заголовочный файл с параметрами, взятыми из указанных конфигурационных файлов.
 
 ***
-###  CreateCfgParamsHeader
+### `CreateCfgParamsHeader`
 <ins>Pseudo-builder</ins> 
 
 Может принимать в качестве зависимостей строку с именами файлов, разделёнными пробелом, или список. Создаёт полный (абсолютный) путь для каждого файла и вызывает билдер `CfgParamsHeader`.
@@ -161,13 +161,13 @@ CfgParamsHeader = envx.CreateCfgParamsHeader(os.path.join(envx['BUILD_SRC_PATH']
 ```
 ***
 
-### CfgParamsTcl
+### `CfgParamsTcl`
 <ins>True builder</ins>
 
 Создаёт `Tcl` файл с параметрами, взятыми из указанных конфигурационных файлов.
 
 ***
-### CreateCfgParamsTcl
+### `CreateCfgParamsTcl`
 <ins>Pseudo-builder</ins> 
 
 Может принимать в качестве зависимостей строку с именами файлов, разделёнными пробелом, или список. Создаёт полный (абсолютный) путь для каждого файла и вызывает билдер `CfgParamsTcl`.
@@ -179,13 +179,13 @@ CfgParamsTcl = envx.CreateCfgParamsTcl(os.path.join(envx['BUILD_SRC_PATH'], 'cfg
 ```
 ***
 
-### VivadoProject
+### `VivadoProject`
 <ins>True builder</ins>
 
 Создаёт проект САПР Vivado.
 
 ***
-### CreateVivadoProject
+### `CreateVivadoProject`
 <ins>Pseudo-builder</ins> 
 
 Принимает в качестве зависимостей исходные файлы HDL, файлы констрейнов и IP ядер. Генерирует имя целевого файла, обрабатывает список зависимостей, формируя полные (абсолютные) пути для каждого файла HDL и констрейнов, подготавливает результирующий список и вызывает билдер `VivadoProject`. Целевым файлом является `<project name>.prj`, который является копией `project name>.xpr`. Такое решение используется по той причине, что САПР Vivado в процессе работы постоянно изменяет `xpr` файл, что делает его непригодным в качестве цели для системы сборки. С другой стороны, целевой файл должен быть релевантным к изменениям настроек проекта, т.к. система сборки проверяет актуальность файла по MD хэшу. Копия файла проекта достаточно хорошо отвечает вышеперечисленным требованиям.
@@ -201,13 +201,13 @@ VivadoProject = envx.CreateVivadoProject(xpr_deps , IP_Cores)
 ```
 
 ***
-### SynthVivadoProject
+### `SynthVivadoProject`
 <ins>True builder</ins>
 
 Выполняет синтез проекта. Целевым файлом является `<top name>`.dcp, расположенный в `<project name>.runs/synth_1`.
 
 ***
-### LaunchSynthVivadoProject
+### `LaunchSynthVivadoProject`
 <ins>Pseudo-builder</ins> 
 
 Осуществляет подготовку и запуск проекта на синтез. Принимает в качестве зависимостей целевой файл проекта и перечень исходных файлов, который может быть представлен в виде строки с именами файлов, разделёнными пробелом, либо в виде списка. Запускает билдер `SynthVivadoProject`.
@@ -226,13 +226,13 @@ SynthVivadoProject = envx.LaunchSynthVivadoProject(VivadoProject, syn_deps)
 
 ```
 ***
-### ImplVivadoProject
+### `ImplVivadoProject`
 <ins>True builder</ins>
 
 Производит этапы размещения и разводки проекта (place and route). Целевым файлом является битстрим `<project name>.runs/impl_1/<top level>.bit`
 
 ***
-### LaunchImplVivadoProject
+### `LaunchImplVivadoProject`
 <ins>Pseudo-builder</ins> 
 
 Выполняет формирование целевого пути и запускает билдер `ImplVivadoProject`.
@@ -245,13 +245,13 @@ ImplVivadoProject  = envx.LaunchImplVivadoProject(SynthVivadoProject)
 ```
 
 ***
-### OpenVivadoProject
+### `OpenVivadoProject`
 <ins>True builder</ins>
 
 Запускает САПР Vivado в графическом режиме с переходом в директорию проекта и загрузкой проекта. При этом проверяются зависимости и при необходимости выполняется сборка по всей цепочке. Типовой сценарий построен так, что при запуске проекта в графическом режиме проверяется актуальность целевого файла проекта и целевых файлов синтезированных IP ядер. Смысл этого в том, чтобы когда проект запущен в графическом режиме, все "пререквизиты" (проект и IP ядра)  были в актуальном состоянии, и пользователь сразу мог приступить к синтезу проекта, не ожидая завершение посторонних заданий (которые в том числе "засоряют" лог сообщений), и, самое главное, чтобы всё требуемое было в актуальном состоянии, чтобы пользователю не нужно было следить за этим, поменяв тот или иной параметр [сборочного варианта](https://github.com/fpga-lib/site_scons/wiki/Build-Variants).
 
 ***
-### LaunchOpenVivadoProject
+### `LaunchOpenVivadoProject`
 <ins>Pseudo-builder</ins> 
 
 Запускает билдер `OpenVivadoProject` с фиктивной целью, что вынуждает билдер всегда включать цель в граф зависимостей как находящуюся в неактуальном состоянии.
@@ -263,3 +263,4 @@ VivadoProject      = envx.CreateVivadoProject(xpr_deps , IP_Cores)
 ...
 OpenVivadoProject  = envx.LaunchOpenVivadoProject(VivadoProject)
 ```
+***
