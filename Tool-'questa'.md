@@ -98,14 +98,14 @@ IP_SIM_SRC_LIST_PATH | путь к вспомогательным файлам, 
 
 ***
 
-### IpSimLibScript
+### `IpSimLibScript`
 <ins>True builder</ins> 
 
 Генерирует скрипт для компиляции симуляционной модели IP ядра.
 
 ***
 
-### IpSimLibScripts
+### `IpSimLibScripts`
 <ins>Pseudo-builder</ins> 
 
 Производит генерирование набора скриптов для компиляции симуляционных моделей IP ядер из списка целевых файлов IP ядер, созданных средствами инструмента 'vivado'. Генерируемые скрипты именуются по схеме `<name>-ipsim.do`. Вызывает билдер `IpSimLibScript`.
@@ -121,14 +121,14 @@ IP_SimLib_Scripts  = envx.IpSimLibScripts(IP_Cores)
 
 ***
 
-### IpSimLib
+### `IpSimLib`
 <ins>True builder</ins> 
 
 Осуществляет создание симуляционной библиотеки, отображение логического имени на физический файл, компиляцию симуляционных моделей из скриптов компиляции, созданных с помощью `IpSimLibScripts`.
 
 ***
 
-### CompileSimLib
+### `CompileSimLib`
 <ins>Pseudo-builder</ins> 
 
 Формирует имя целевой директории симуляционной библиотеки библиотеки. Запускает билдер `IpSimLib`, который выполняет основную работу.
@@ -142,14 +142,14 @@ IP_SimLib          = envx.CompileSimLib(IP_SimLib_Scripts)
 
 ***
 
-### WorkLib
+### `WorkLib`
 <ins>True builder</ins> 
 
 Создаёт рабочую библиотеку симулятора (и производит все связанные с этим действия), генерирует файл с параметрами запуска симулятора `handoff.do` (опции запуска, списки исходных файлов и директорий поиска включаемых файлов, переменные и т.д.) и производит собственно компиляцию библиотеки.
 
 ***
 
-### CompileWorkLib
+### `CompileWorkLib`
 <ins>Pseudo-builder</ins> 
 
 Формирует имя целевой директории рабочей библиотеки симулятора, создаёт эту директорию и запускает билдер `WorkLib`.
@@ -165,14 +165,14 @@ WLib    = envx.CompileWorkLib(src_syn + src_sim)
 
 ***
 
-### QuestaGui
+### `QuestaGui`
 <ins>True builder</ins> 
 
 Выполняет переход к исполнительному окружению симулятора (env['BUILD_SIM_PATH']) и запускает симулятор в графическом режиме.
 
 ***
 
-### LaunchQuestaGui
+### `LaunchQuestaGui`
 <ins>Pseudo-builder</ins> 
 
 Вызывает билдер `QuestaGui`, передавая фиктивную цель, что вынуждает всегда запускать действие билдера.
@@ -185,14 +185,14 @@ LaunchQuestaGui = envx.LaunchQuestaGui()
 
 ***
 
-### QuestaRun
+### `QuestaRun`
 <ins>True builder</ins> 
 
 Производит прогон симуляционной сессии в пакетном режиме (в консоли). Для этого сначала делается переход в директорию с исполнительным окружением симулятора, после чего непосредственно запускается симулятор в пакетном режиме.
 
 ***
 
-### LaunchQuestaRun
+### `LaunchQuestaRun`
 <ins>Pseudo-builder</ins> 
 
 Вызывает билдер `QuestaRun`, передавая фиктивную цель, что вынуждает всегда запускать действие билдера.
@@ -202,3 +202,4 @@ LaunchQuestaGui = envx.LaunchQuestaGui()
 ```python
 LaunchQuestaRun    = envx.LaunchQuestaRun()
 ```
+***
