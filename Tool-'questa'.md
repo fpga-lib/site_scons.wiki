@@ -1,0 +1,204 @@
+# Tool 'questa'
+
+## Environment variables
+
+Пользовательский скрипт должен предоставить следующие внешние переменные сборочного окружения, необходимые для работы инструмента:
+
+Name                 | Description                            | Default value
+---------------------|----------------------------------------|-----
+QUESTABIN            | Путь до директории с бинарными файлами симулятора (vlog, vlib, vmap) | None
+QUESTASIM            | Команда (скрипт) для запуска симулятора в графическом режиме         | None
+
+Обе переменные проверяются при запуске, и если любая из них не определена, сборочная система завершает работу с ошибкой. Определить обе переменные удобно в корневом скрипте `SConstruct`, например:
+
+```python
+#-------------------------------------------------------------------------------
+#
+#    Environment
+#
+MENTOR = os.environ['MENTOR']
+
+envx = Environment() #( tools = {} )
+
+envx['ENV']['PATH']    = os.environ['PATH']
+envx['ENV']['CAD']     = os.environ['CAD']
+envx['ENV']['DISPLAY'] = os.environ['DISPLAY']
+envx['ENV']['HOME']    = os.environ['HOME']
+envx['QUESTABIN']      = os.path.join(MENTOR, 'questa', 'questasim', 'bin')
+envx['QUESTASIM']      = os.path.join(MENTOR, 'questa.sh')
+```
+
+В данном примере запуск инструмента в графическом режиме осуществляется с помощью скрипта `questa.sh` приблизительно такого содержания:
+
+```
+#!/bin/sh
+
+export MGLS_LICENSE_FILE=<path-to-license-file>
+<path-to-bin-dir>/vsim $@
+```
+
+### Вспомогательный командный скрипт
+
+Симулятор используется в non-project режиме и управляется из консоли (transcript window). Доступные действия:
+
+* Compile Work Library, команда консоли 'c';
+* Start simulation, команда консоли 's [cfg]', где `cfg` — имя конфигурации, которая есть простой `do` скрипт (`Tcl`) с перечислением команд, которые требуется запустить после остановки прогона симулятора;
+* Restart simulation, команда консоли 'r' ('rr' со сбросом текущего лога transcript);
+* Show Simulation Results, команда консоли 'show_res <arg>', где `arg` — имя конфигурации (см. выше).
+
+Для поддержки этой функциональности система сборки содержит соответствующий файл `questa.tcl`. Этот же скрипт используется и для пакетного запуска, при этом симулятору передаётся соответствующая команда ('c', 's').
+
+### Переменные общего назначения
+
+```python
+root_dir = str(env.Dir('#'))
+cfg_name = os.path.abspath(os.curdir)
+```
+Name                 | Description                            | Default value
+---------------------|----------------------------------------|-----
+TESTBENCH_NAME       | Имя модуля тестбенча |'top_tb'
+CFG_NAME             | имя текущего варианта | cfg_name
+IP_SIMLIB_NAME       | имя библиотеки симуляционных моделей IP ядер | 'ipsimlib'
+SIM_WORKLIB_NAME     | имя рабочей симуляционной библиотеки проекта | 'wlib'
+SIM_CMD_SCRIPT       | путь к скрипту поддержки работы симулятора `questa.sh` | os.path.abspath(search_file('questa.tcl', root_dir))
+SIM_SCRIPT_SUFFIX    | расширение файлов скриптов симулятора | 'do'
+
+### Внешние инструменты
+
+Name                 | Description                             | Default value
+---------------------|-----------------------------------------|-----
+VLOGCOM              | компилятор языка `Verilog/SystemVerilog`| os.path.join(QUESTA, 'vlog')
+VLIBCOM              | утилита создания библиотеки | os.path.join(QUESTA, 'vlib')
+VMAPCOM              | утилита, выполняющая отображение логического имени библиотеки на физический файл | os.path.join(QUESTA, 'vmap')
+VSIMCOM              | симулятор | os.path.join(QUESTA, 'vsim')
+VERBOSE              | управляет печатью команд при запуске целей на сборку | True       
+VLOG_FLAGS           | опции комиплятора языков `Verilog/SystemVerilog` | ' -incr -sv -mfcu'
+VLOG_OPTIMIZATION    | опции оптимизации компилятора языков `Verilog/SystemVerilog` | ' -O5'
+env['VOPT_FLAGS']    | опции `vopt` | ''
+
+В случае использования синтеза от `Xilinx` на этапе elaboration необходимо загружать файл глобальных сигналов:
+
+```python
+if 'vivado' in env['TOOLS']:
+    env['VOPT_FLAGS'] = ' glbl'
+```
+
+### Директории и пути
+
+Name            | Description                            | Default value
+----------------|----------------------------------------|-----
+SIM_INC_PATH         | список путей для поиска включаемых файлов | ''
+BUILD_SIM_PATH       | путь, по которому формируется исполнительное окружение для выполнения задач моделирования | os.path.join(root_dir, 'build', os.path.basename(cfg_name), 'sim')
+IP_SIMLIB_PATH       | путь к библиотеке симуляционных моделей IP ядер | os.path.join(env['IP_OOC_PATH'], env['IP_SIMLIB_NAME'])
+IP_SIM_SRC_LIST_PATH | путь к вспомогательным файлам, содержащим перечни файлов с симуляционными моделями IP ядер | os.path.join(root_dir, 'site_scons', 'ip_simsrc_list_xilinx')
+
+## Builders
+
+Перечислены [билдеры](https://github.com/fpga-lib/site_scons/wiki/%D0%A1%D1%86%D0%B5%D0%BD%D0%B0%D1%80%D0%B8%D0%B8-%D1%81%D0%B1%D0%BE%D1%80%D0%BA%D0%B8#builders) и [псевдобилдеры](https://github.com/fpga-lib/site_scons/wiki/%D0%A1%D1%86%D0%B5%D0%BD%D0%B0%D1%80%D0%B8%D0%B8-%D1%81%D0%B1%D0%BE%D1%80%D0%BA%D0%B8#%D0%9F%D1%81%D0%B5%D0%B2%D0%B4%D0%BE%D0%B1%D0%B8%D0%BB%D0%B4%D0%B5%D1%80%D1%8B). Билдеры как правило не используются напрямую, т.к. они имеют вполне определённый интерфейс запуска, который далеко не всегда удобен, поэтому в скрипте сборочных сценариев используются как правило псевдобилдеры, которые по сути являются "обёртками" вокруг самих билдеров.
+
+***
+
+### IpSimLibScript
+<ins>True builder</ins> 
+
+Генерирует скрипт для компиляции симуляционной модели IP ядра.
+
+***
+
+### IpSimLibScripts
+<ins>Pseudo-builder</ins> 
+
+Производит генерирование набора скриптов для компиляции симуляционных моделей IP ядер из списка целевых файлов IP ядер, созданных средствами инструмента 'vivado'. Генерируемые скрипты именуются по схеме `<name>-ipsim.do`. Вызывает билдер `IpSimLibScript`.
+
+Пример использования:
+
+```python
+IP_Create_Scripts  = envx.IpCreateScripts(ip)
+IP_Cores           = envx.CreateIps(IP_Create_Scripts)
+...
+IP_SimLib_Scripts  = envx.IpSimLibScripts(IP_Cores)
+```
+
+***
+
+### IpSimLib
+<ins>True builder</ins> 
+
+Осуществляет создание симуляционной библиотеки, отображение логического имени на физический файл, компиляцию симуляционных моделей из скриптов компиляции, созданных с помощью `IpSimLibScripts`.
+
+***
+
+### CompileSimLib
+<ins>Pseudo-builder</ins> 
+
+Формирует имя целевой директории симуляционной библиотеки библиотеки. Запускает билдер `IpSimLib`, который выполняет основную работу.
+
+Пример использования:
+
+```python
+IP_SimLib_Scripts  = envx.IpSimLibScripts(IP_Cores)
+IP_SimLib          = envx.CompileSimLib(IP_SimLib_Scripts)
+```
+
+***
+
+### WorkLib
+<ins>True builder</ins> 
+
+Создаёт рабочую библиотеку симулятора (и производит все связанные с этим действия), генерирует файл с параметрами запуска симулятора `handoff.do` (опции запуска, списки исходных файлов и директорий поиска включаемых файлов, переменные и т.д.) и производит собственно компиляцию библиотеки.
+
+***
+
+### CompileWorkLib
+<ins>Pseudo-builder</ins> 
+
+Формирует имя целевой директории рабочей библиотеки симулятора, создаёт эту директорию и запускает билдер `WorkLib`.
+
+Пример использования:
+
+```python
+src_syn = read_sources('src_syn.yml')
+src_sim = read_sources('src_sim.yml')
+...
+WLib    = envx.CompileWorkLib(src_syn + src_sim)
+```
+
+***
+
+### QuestaGui
+<ins>True builder</ins> 
+
+Выполняет переход к исполнительному окружению симулятора (env['BUILD_SIM_PATH']) и запускает симулятор в графическом режиме.
+
+***
+
+### LaunchQuestaGui
+<ins>Pseudo-builder</ins> 
+
+Вызывает билдер `QuestaGui`, передавая фиктивную цель, что вынуждает всегда запускать действие билдера.
+
+Пример использования:
+
+```python
+LaunchQuestaGui = envx.LaunchQuestaGui()
+```
+
+***
+
+### QuestaRun
+<ins>True builder</ins> 
+
+Производит прогон симуляционной сессии в пакетном режиме (в консоли). Для этого сначала делается переход в директорию с исполнительным окружением симулятора, после чего непосредственно запускается симулятор в пакетном режиме.
+
+***
+
+### LaunchQuestaRun
+<ins>Pseudo-builder</ins> 
+
+Вызывает билдер `QuestaRun`, передавая фиктивную цель, что вынуждает всегда запускать действие билдера.
+
+Пример использования:
+
+```python
+LaunchQuestaRun    = envx.LaunchQuestaRun()
+```
