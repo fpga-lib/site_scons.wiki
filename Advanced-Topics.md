@@ -231,7 +231,7 @@ Vivado project successfully created
 synthesize Vivado project: 'ac701'
 ...
 ************************************************
-Vivado project has been successfully synthesized
+Vivado project successfully synthesized
 ************************************************
 ...
 implement Vivado project:  'ac701'
@@ -242,7 +242,7 @@ Connecting   1 net : dbg_pll_locked
 -----------------------------------------------
 ...
 ************************************************
-Vivado project has been successfully implemented
+Vivado project successfully implemented
 ************************************************
 ```
 
