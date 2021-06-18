@@ -194,6 +194,10 @@ assign dbg_pll_locked = pll_locked;
 Для управления всем вышеописанным удобно создать файл с параметрами:
 
 ```yaml
+#-----------------------------------
+#
+#  ila.yml
+#
 parameters:
     USE_ILA            : 1
     TOP_DEBUG_ENABLE   : 1
@@ -220,10 +224,27 @@ create cfg params tcl:     'ila_params.tcl'
 create cfg params header:  'cfg_params.svh'
 create Vivado project:     'ac701'
 ...
+***********************************
+Vivado project successfully created
+***********************************
+...
+synthesize Vivado project: 'ac701'
+...
+************************************************
+Vivado project has been successfully synthesized
+************************************************
+...
+implement Vivado project:  'ac701'
+...
 ------->>> Add net to debug probes <<<-------
 Connecting   4 nets: dbg_out[0] ... dbg_out[3]
 Connecting   1 net : dbg_pll_locked
 -----------------------------------------------
+...
+************************************************
+Vivado project has been successfully implemented
+************************************************
 ```
 
 Как видно, на этапе имплементации (P&R) произведено успешное добавление сигналов к отладочному ядру. После загрузки битстрима в FPGA можно осуществлять наблюдение значений этих сигналов или устанавливать для них условия запуска захвата.
+***
