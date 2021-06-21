@@ -144,8 +144,27 @@ IP_OOC_Syn = envx.SynIps(IP_Syn_Scripts, IP_Cores)
 ### `CfgParamsHeader`
 <ins>True builder</ins>
 
-Создаёт HDL заголовочный файл с параметрами, взятыми из указанных конфигурационных файлов.
+Создаёт HDL заголовочный файл с параметрами, взятыми из указанных конфигурационных файлов. Если в конфигурационном файле, являющимся зависимостью, определён раздел `options`, в котором, в свою очередь, определены параметры `prefix`, `suffix`, то значения этих параметров конкатенируются с именем рабочих параметров, соответственно до и после:
 
+```yaml
+#
+#  params.yml
+#
+...
+options:
+    prefix : PARAMS_
+
+parameters:
+    DATA  : 10
+    WIDTH : 8
+```
+
+Результат:
+
+```verilog
+`define PARAMS_DATA  10
+`define PARAMS_WIDTH 8  
+```
 ***
 ### `CreateCfgParamsHeader`
 <ins>Pseudo-builder</ins> 
@@ -164,7 +183,26 @@ CfgParamsHeader = envx.CreateCfgParamsHeader(os.path.join(envx['BUILD_SRC_PATH']
 ### `CfgParamsTcl`
 <ins>True builder</ins>
 
-Создаёт `Tcl` файл с параметрами, взятыми из указанных конфигурационных файлов.
+Создаёт `Tcl` файл с параметрами, взятыми из указанных конфигурационных файлов. Как и билдер по генерированию включаемых HDL файлов, данный билдер распознаёт раздел `options` с параметрами `prefix` и `suffix`, используя их сходным образом:
+
+```yaml
+#
+#   dirpath.yml
+#
+options: 
+    suffix : _DIR
+
+parameters:
+    SRC_SYN  : = '{' + os.path.join('src', 'syn') + '}'
+    SRC_SIM  : = '{' + os.path.join('src', 'sim') + '}'
+```
+
+Результат:
+
+```tcl
+set SRC_SYN_DIR {src/syn}
+set SRC_SIM_DIR {src/sim}
+```
 
 ***
 ### `CreateCfgParamsTcl`
