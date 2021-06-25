@@ -46,7 +46,7 @@ success | `GREEN`
 
 ```python
 ...
-cfg  = import_config('main.yml')  # import_config  возвращает словарь
+cfg  = import_config('main.yml')  # import_config  возвращает класс типа Dict2Class
 ...
 envx['TOP_NAME']       = cfg.TOP_NAME
 envx['TESTBENCH_NAME'] = cfg.TESTBENCH_NAME
