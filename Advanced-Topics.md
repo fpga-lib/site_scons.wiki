@@ -28,8 +28,8 @@ from utils import *
 #
 def capstruct(target, source, env):
   
-    cfg0 = import_config(str(source[0]))
-    cfg1 = import_config(str(source[1]))
+    cfg0 = import_config(str(source[0]), env['CFG_PATH'])
+    cfg1 = import_config(str(source[1]), env['CFG_PATH'])
     
     trg = target[0]
     
