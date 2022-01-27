@@ -98,33 +98,10 @@ IP_SIM_SRC_LIST_PATH | путь к вспомогательным файлам, 
 
 ***
 
-### `IpSimLibScript`
-<ins>True builder</ins> 
-
-Генерирует скрипт для компиляции симуляционной модели IP ядра.
-
-***
-
-### `IpSimLibScripts`
-<ins>Pseudo-builder</ins> 
-
-Производит генерирование набора скриптов для компиляции симуляционных моделей IP ядер из списка целевых файлов IP ядер, созданных средствами инструмента 'vivado'. Генерируемые скрипты именуются по схеме `<name>-ipsim.do`. Вызывает билдер `IpSimLibScript`.
-
-Пример использования:
-
-```python
-IP_Create_Scripts  = envx.IpCreateScripts(ip)
-IP_Cores           = envx.CreateIps(IP_Create_Scripts)
-...
-IP_SimLib_Scripts  = envx.IpSimLibScripts(IP_Cores)
-```
-
-***
-
 ### `IpSimLib`
 <ins>True builder</ins> 
 
-Осуществляет создание симуляционной библиотеки, отображение логического имени на физический файл, компиляцию симуляционных моделей из скриптов компиляции, созданных с помощью `IpSimLibScripts`.
+Осуществляет создание симуляционной библиотеки, отображение логического имени на физический файл, компиляцию симуляционных моделей IP ядер из скриптов компиляции, созданных с помощью команды `export_simulation` Vivado.
 
 ***
 
@@ -136,8 +113,10 @@ IP_SimLib_Scripts  = envx.IpSimLibScripts(IP_Cores)
 Пример использования:
 
 ```python
-IP_SimLib_Scripts  = envx.IpSimLibScripts(IP_Cores)
-IP_SimLib          = envx.CompileSimLib(IP_SimLib_Scripts)
+IP_Cores   = envx.CreateIps(IP_Create_Scripts)
+...
+IP_SimLib  = envx.CompileSimLib(IP_Cores)
+
 ```
 
 ***
