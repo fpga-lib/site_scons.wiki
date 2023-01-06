@@ -156,6 +156,24 @@ IP_OOC_Syn = envx.SynIps(IP_Syn_Scripts, IP_Cores)
 ```
 
 ***
+### `BdCreate`
+<ins>True builder</ins>
+
+Создаёт блочный дизайн на основе `Tcl` скрипта, описывающего используемые элементы (cells), их межсоединения и порты. Блочный дизайн создаётся в виде отдельно стоящего Vivado проекта (out-of-context). В дальнейшем блочный дизайн из такого проекта может быть подключен в рабочий проект.
+
+*** 
+### `CreateOocBd`
+<ins>Pseudo-builder</ins> 
+
+Создаёт проекты с блочными дизайнами на основе списка конфигурационных файлов. Использует `BdCreate` билдер.
+
+```python
+bd = read_sources('bd.yml')
+...
+bd_ooc = envx.CreateOocBd(bd)
+```
+
+***
 ### `CfgParamsHeader`
 <ins>True builder</ins>
 
