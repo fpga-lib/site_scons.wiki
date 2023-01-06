@@ -18,6 +18,7 @@ HLS    = os.path.join(env['XILINX_HLS'], 'bin', 'vitis_hls')
 
 Name            | Description                            | Default value
 ----------------|----------------------------------------|-----
+VIVADO_VERNUM | Номер используемой версии САПР Vivado | version_number(env['XILINX_VIVADO'])
 VIVADO_PROJECT_NAME | Название проекта САПР Vivado | 'vivado_project'
 TOP_NAME | Имя модуля верхнего уровня | 'top'
 DEVICE | Наименование ПЛИС | 'xc7a200tfbg676-2'
@@ -25,9 +26,11 @@ VIVADO_PROJECT_MODE | Режим работы с САПР. В настоящее
 SYNCOM | Команда запуска САПР в пакетном режиме | VIVADO + ' -mode batch '
 SYNSHELL | Команда запуска САПР в интерактивном режиме | VIVADO + ' -mode tcl '
 SYNGUI | Команда запуска САПР в графическом режиме | VIVADO + ' -mode gui '
+HLSCOM | Команда запуска HLS компилятора | HLS
 SYN_TRACE | Опция управления трассировкой команд |  ' -notrace'
 SYN_JOURNAL | Опция ведения журнала | ' -nojournal'
 PROJECT_CREATE_FLAGS | Опции, передаваемые Tcl команде `create_project`. Типовое значение `-f` (force`), что вынуждает САПР FPGA создавать проект даже если он открыт | ''
+HLSFLAGS | Флаги компилятора HLS | ''
 VERBOSE | Управляет печатью полной командной строки выполняемого действия | True
 
 ### Директории и пути
@@ -40,9 +43,15 @@ SETTINGS_SEARCH_PATH | Список путей, по которым осущес
 BUILD_SRC_PATH | Директория, куда помещаются сгенерированные исходные файлы (*.svh, *.tcl) | os.path.join(root_dir, 'build', os.path.basename(cfg_name), 'src')
 BUILD_SYN_PATH | Директория, в которой создаётся исполнительное окружение для синтеза (проект, IP ядра и т.п.) | os.path.join(root_dir, 'build', os.path.basename(cfg_name), 'syn')
 IP_OOC_PATH | Директория для IP ядер, скриптов, библиотеки симуляционных моделей | os.path.join(env['BUILD_SYN_PATH'], 'ip_ooc')
+BD_OOC_PATH | Директория для блочных дизайнов, создаваемых out-of-context | os.path.join(root_dir, 'build', build_variant, 'bd')
+BUILD_HLS_PATH | Директория для создания проектов HLS, скриптов их создания и компиляции и репозитория целевых IP ядер | os.path.join(env['BUILD_SYN_PATH'], 'hls')
 INC_PATH | Список путей, в которых производится поиск включаемых файлов. Поиск автоматически выполняется в директориях, где расположены исходные файлы, и `INC_PATH` дополняет этот список элементами, в которых исходных файлов нет, но есть включаемые — например, `BUILD_SRC_PATH` | ''
 IP_SCRIPT_DIRNAME     | Имя директории, в которую помещаются скрипты для обслуживания IP ядер. Сама директория располагается в `IP_OOC_PATH`  | '_script'
-
+BD_SCRIPT_DIRNAME     | Имя директории, в которую помещаются `Tcl` скрипты создания OOC блочных дизайнов. Сама директория располагается в `BD_OOC_PATH`  | '_script'
+SIM_SCRIPT_DIRNAME | Имя директории, где помещаются скрипты для создания симуляционных библиотек IP ядер, блочных дизайнов, HLS IP ядер и т.п. | sim_script
+SIM_SCRIPT_PATH | Директория, содержащая скрипты для создания симуляционных библиотек IP ядер, блочных дизайнов, HLS IP ядер и т.п. | os.path.join(env['BUILD_SYN_PATH'], env['SIM_SCRIPT_DIRNAME'])
+HLS_SCRIPT_DIRNAME | Имя директории, в которую помещаются скрипты для создания и компиляции HLS IP | _script
+HLS_IP_NAME_SUFFIX | Суффикс для имён HLS IP | _hlsip
 
 ### Расширения файлов
 
@@ -51,6 +60,7 @@ Name            | Description                            | Default value
 CONFIG_SUFFIX         | конфигурационные файлы  | 'yml'
 TOOL_SCRIPT_SUFFIX    | скрипты  | 'tcl'
 IP_CORE_SUFFIX        | IP ядра  | 'xci'
+BD_SUFFIX             | Блочные дизайны  | 'bd'
 DCP_SUFFIX            | Design Checkpoint. Архив, содержащий результат работы САПР: синтезированный проект, разведённый, синтезированное IP ядро и т.п.  | 'dcp'
 BITSTREAM_SUFFIX      | выходной файл  | 'bit'
 CONSTRAINTS_SUFFIX    | констрейны  | 'xdc'
@@ -59,6 +69,7 @@ V_SUFFIX              | Verilog  | 'v'
 SV_SUFFIX             | SystemVerilog  | 'sv'
 V_HEADER_SUFFIX       | Verilog header  | 'vh'
 SV_HEADER_SUFFIX      | SystemVerilog header  | 'svh'
+HLS_TARGET_SUFFIX     | HLS IP repository archived item | zip
 USER_DEFINED_PARAMS   | Пользовательские параметры, передаваемые на этап создания проекта САПР путём создания соответствующих переменных в скрипте, который создаёт проект Vivado  | {}
 
 ## Builders
