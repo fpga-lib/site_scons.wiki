@@ -263,9 +263,272 @@ Vivado project successfully implemented
 
 ## Создание блочного дизайна из `Tcl` скрипта
 
-Инструментарий САПР `Vivado` позволяет экспортировать блочный дизайн в виде `Tcl` скрипта и впоследствии воссоздать из этого скрипта блочный дизайн путём запуска в консоли `Vivado`. На этом обстоятельстве построена методика создания конфигурационного `Tcl` скрипта, используемого в системе сборки.
+### Методика
+
+Инструментарий САПР `Vivado` позволяет экспортировать блочный дизайн (БД) в виде `Tcl` скрипта и впоследствии воссоздать из этого скрипта блочный дизайн путём запуска в консоли `Vivado`. На этом обстоятельстве построена методика создания конфигурационного `Tcl` скрипта, используемого в системе сборки.
 
 Методика создания блочного дизайна состоит из следующих шагов.
 
 1. Средствами IP Integrator создаётся (отрисовывается) блочный дизайн в графическом виде.
-1. 
+1. Через меню `File->Export->Export Block Design...` дизайн экспортируется в `Tcl` скрипт.
+1. Получившийся `Tcl` файл содержит много избыточной информации, интерес представляет фрагмент в конце между строками комментариев `# Create interface ports` и `# Restore current instance`. Этот фрагмент необходимо скопировать в отдельный файл, который и будет представлять собой конфигурацию блочного дизайна. Именно этот фрагмент содержит описание всех cells, межсоединений и портов блочного дизайна. Для полноценного скрипта, способного воссоздать блочный дизайн, недостаёт только нескольких команд перед (пролог) и после (эпилог). Билдер блочных дизайнов системы сборки автоматически генерирует прологи и эпилоги для всех БД проекта.
+
+### Пример
+
+В качестве примера создаётся БД сумматора с буферами FIFO и синхронизацией ввода:
+
+![](https://user-images.githubusercontent.com/14235855/211070074-889279b7-2942-4277-80db-4649a832e379.png)
+
+После "отрисовки" БД в IP Integrator'е и экспорте БД в `Tcl` файл, интересующий фрагмент представляет собой следующее:
+
+```tcl
+  # Create interface ports
+  set dinp_a [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:fifo_write_rtl:1.0 dinp_a ]
+
+  set dinp_b [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:fifo_write_rtl:1.0 dinp_b ]
+
+
+  # Create ports
+  set adder_en [ create_bd_port -dir O -from 0 -to 0 adder_en ]
+  set clk [ create_bd_port -dir I -type clk -freq_hz 125000000 clk ]
+  set dout [ create_bd_port -dir O -from 8 -to 0 -type data dout ]
+  set rst [ create_bd_port -dir I rst ]
+
+  # Create instance: and_gate, and set properties
+  set and_gate [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 and_gate ]
+  set_property -dict [ list \
+   CONFIG.C_SIZE {1} \
+ ] $and_gate
+
+  # Create instance: c_addsub_0, and set properties
+  set c_addsub_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:c_addsub:12.0 c_addsub_0 ]
+  set_property -dict [ list \
+   CONFIG.A_Type {Unsigned} \
+   CONFIG.A_Width {8} \
+   CONFIG.B_Type {Unsigned} \
+   CONFIG.B_Width {8} \
+   CONFIG.Latency {1} \
+   CONFIG.Out_Width {9} \
+ ] $c_addsub_0
+
+  # Create instance: fifo_a, and set properties
+  set fifo_a [ create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 fifo_a ]
+  set_property -dict [ list \
+   CONFIG.Data_Count_Width {5} \
+   CONFIG.Fifo_Implementation {Common_Clock_Distributed_RAM} \
+   CONFIG.Full_Threshold_Assert_Value {30} \
+   CONFIG.Full_Threshold_Negate_Value {29} \
+   CONFIG.Input_Data_Width {8} \
+   CONFIG.Input_Depth {32} \
+   CONFIG.Output_Data_Width {8} \
+   CONFIG.Output_Depth {32} \
+   CONFIG.Read_Data_Count_Width {5} \
+   CONFIG.Write_Data_Count_Width {5} \
+ ] $fifo_a
+
+  # Create instance: fifo_b, and set properties
+  set fifo_b [ create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 fifo_b ]
+  set_property -dict [ list \
+   CONFIG.Data_Count_Width {5} \
+   CONFIG.Fifo_Implementation {Common_Clock_Distributed_RAM} \
+   CONFIG.Full_Threshold_Assert_Value {30} \
+   CONFIG.Full_Threshold_Negate_Value {29} \
+   CONFIG.Input_Data_Width {8} \
+   CONFIG.Input_Depth {32} \
+   CONFIG.Output_Data_Width {8} \
+   CONFIG.Output_Depth {32} \
+   CONFIG.Read_Data_Count_Width {5} \
+   CONFIG.Write_Data_Count_Width {5} \
+ ] $fifo_b
+
+  # Create instance: not_gate_0, and set properties
+  set not_gate_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 not_gate_0 ]
+  set_property -dict [ list \
+   CONFIG.C_OPERATION {not} \
+   CONFIG.C_SIZE {1} \
+   CONFIG.LOGO_FILE {data/sym_notgate.png} \
+ ] $not_gate_0
+
+  # Create instance: not_gate_1, and set properties
+  set not_gate_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 not_gate_1 ]
+  set_property -dict [ list \
+   CONFIG.C_OPERATION {not} \
+   CONFIG.C_SIZE {1} \
+   CONFIG.LOGO_FILE {data/sym_notgate.png} \
+ ] $not_gate_1
+
+  # Create interface connections
+  connect_bd_intf_net -intf_net FIFO_WRITE_1 [get_bd_intf_ports dinp_a] [get_bd_intf_pins fifo_a/FIFO_WRITE]
+  connect_bd_intf_net -intf_net FIFO_WRITE_1_1 [get_bd_intf_ports dinp_b] [get_bd_intf_pins fifo_b/FIFO_WRITE]
+
+  # Create port connections
+  connect_bd_net -net CLK_1 [get_bd_ports clk] [get_bd_pins c_addsub_0/CLK] [get_bd_pins fifo_a/clk] [get_bd_pins fifo_b/clk]
+  connect_bd_net -net and_gate_Res [get_bd_ports adder_en] [get_bd_pins and_gate/Res] [get_bd_pins c_addsub_0/CE] [get_bd_pins fifo_a/rd_en] [get_bd_pins fifo_b/rd_en]
+  connect_bd_net -net c_addsub_0_S [get_bd_ports dout] [get_bd_pins c_addsub_0/S]
+  connect_bd_net -net fifo_generator_0_dout [get_bd_pins c_addsub_0/A] [get_bd_pins fifo_a/dout]
+  connect_bd_net -net fifo_generator_0_empty [get_bd_pins fifo_a/empty] [get_bd_pins not_gate_0/Op1]
+  connect_bd_net -net fifo_generator_1_dout [get_bd_pins c_addsub_0/B] [get_bd_pins fifo_b/dout]
+  connect_bd_net -net fifo_generator_1_empty [get_bd_pins fifo_b/empty] [get_bd_pins not_gate_1/Op1]
+  connect_bd_net -net not_gate_0_Res [get_bd_pins and_gate/Op1] [get_bd_pins not_gate_0/Res]
+  connect_bd_net -net not_gate_1_Res [get_bd_pins and_gate/Op2] [get_bd_pins not_gate_1/Res]
+  connect_bd_net -net rst_1 [get_bd_ports rst] [get_bd_pins fifo_a/srst] [get_bd_pins fifo_b/srst]
+```
+
+Использовать это описание в таком виде возможно, но как правило требуется некая параметризация БД, чтобы он был согласован с другими частями проекта и не приходилось при изменении того или иного параметра править этот конфигурационный `Tcl` файл. В частности, в данном случае имеет смысл параметризовать ширину шин данных, глубину буферов FIFO, рабочую частоту и т.п. Результирующий файл выглядит так:
+
+```tcl
+source $BUILD_SRC_DIR/cfg_params.tcl
+
+#-------------------------------------------------------------------------------
+#
+#   BD Configuration Section
+#
+
+# Create interface ports
+set dinp_a [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:fifo_write_rtl:1.0 dinp_a ]
+set dinp_b [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:fifo_write_rtl:1.0 dinp_b ]
+
+# Create ports
+set clk [ create_bd_port -dir I -type clk -freq_hz [expr $MAIN_CLK*1000000] clk ]
+set dout [ create_bd_port -dir O -from 47 -to 0 -type data dout ]
+set rst [ create_bd_port -dir I rst ]
+
+# Create instance: fifo_a, and set properties
+set fifo_a [ create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 fifo_a ]
+set_property -dict [ list \
+    CONFIG.Data_Count_Width ${FIFO_DCOUNT_WIDTH} \
+    CONFIG.Fifo_Implementation {Common_Clock_Distributed_RAM} \
+    CONFIG.Full_Threshold_Assert_Value [expr ${FIFO_DEPTH}-2] \
+    CONFIG.Full_Threshold_Negate_Value [expr ${FIFO_DEPTH}-3] \
+    CONFIG.Input_Data_Width ${DATA_WIDTH} \
+    CONFIG.Input_Depth ${FIFO_DEPTH} \
+    CONFIG.Output_Data_Width ${DATA_WIDTH} \
+    CONFIG.Output_Depth ${FIFO_DEPTH} \
+    CONFIG.Read_Data_Count_Width ${FIFO_DCOUNT_WIDTH} \
+    CONFIG.Write_Data_Count_Width ${FIFO_DCOUNT_WIDTH} \
+] $fifo_a
+
+# Create instance: fifo_b, and set properties
+set fifo_b [ create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 fifo_b ]
+set_property -dict [ list \
+    CONFIG.Data_Count_Width ${FIFO_DCOUNT_WIDTH} \
+    CONFIG.Fifo_Implementation {Common_Clock_Distributed_RAM} \
+    CONFIG.Full_Threshold_Assert_Value [expr ${FIFO_DEPTH}-2] \
+    CONFIG.Full_Threshold_Negate_Value [expr ${FIFO_DEPTH}-3] \
+    CONFIG.Input_Data_Width ${DATA_WIDTH} \
+    CONFIG.Input_Depth ${FIFO_DEPTH} \
+    CONFIG.Output_Data_Width ${DATA_WIDTH} \
+    CONFIG.Output_Depth ${FIFO_DEPTH} \
+    CONFIG.Read_Data_Count_Width ${FIFO_DCOUNT_WIDTH} \
+    CONFIG.Write_Data_Count_Width ${FIFO_DCOUNT_WIDTH} \
+] $fifo_b
+
+# Create instance: c_addsub_0, and set properties
+set c_addsub_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:c_addsub:12.0 c_addsub_0 ]
+
+set_property -dict [ list                     \
+    CONFIG.A_Type {Unsigned}                  \
+    CONFIG.A_Width ${DATA_WIDTH}              \
+    CONFIG.B_Type {Unsigned}                  \
+    CONFIG.B_Width ${DATA_WIDTH}              \
+    CONFIG.Latency {1}                        \
+    CONFIG.Out_Width [expr ${DATA_WIDTH} + 1] \
+] $c_addsub_0
+
+# Create instance: not_gate_0, and set properties
+set not_gate_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 not_gate_0 ]
+set_property -dict [ list \
+    CONFIG.C_OPERATION {not} \
+    CONFIG.C_SIZE {1} \
+    CONFIG.LOGO_FILE {data/sym_notgate.png} \
+] $not_gate_0
+
+# Create instance: and_gate, and set properties
+set and_gate [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 and_gate ]
+set_property -dict [ list \
+    CONFIG.C_SIZE {1} \
+] $and_gate
+
+# Create instance: not_gate_1, and set properties
+set not_gate_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 not_gate_1 ]
+set_property -dict [ list \
+    CONFIG.C_OPERATION {not} \
+    CONFIG.C_SIZE {1} \
+    CONFIG.LOGO_FILE {data/sym_notgate.png} \
+] $not_gate_1
+
+create_bd_port -dir O adder_en
+
+# Create interface connections
+connect_bd_intf_net -intf_net FIFO_WRITE_1 [get_bd_intf_ports dinp_a] [get_bd_intf_pins fifo_a/FIFO_WRITE]
+connect_bd_intf_net -intf_net FIFO_WRITE_1_1 [get_bd_intf_ports dinp_b] [get_bd_intf_pins fifo_b/FIFO_WRITE]
+
+# Create port connections
+connect_bd_net -net CLK_1 [get_bd_ports clk] [get_bd_pins c_addsub_0/CLK] [get_bd_pins fifo_a/clk] [get_bd_pins fifo_b/clk]
+
+connect_bd_net -net fifo_generator_0_empty [get_bd_pins fifo_a/empty] [get_bd_pins not_gate_0/Op1]
+connect_bd_net -net fifo_generator_1_empty [get_bd_pins fifo_b/empty] [get_bd_pins not_gate_1/Op1]
+
+connect_bd_net -net not_gate_0_Res [get_bd_pins not_gate_0/Res] [get_bd_pins and_gate/Op1]
+connect_bd_net -net not_gate_1_Res [get_bd_pins not_gate_1/Res] [get_bd_pins and_gate/Op2]
+connect_bd_net -net c_addsub_0_S [get_bd_ports dout] [get_bd_pins c_addsub_0/S]
+
+connect_bd_net -net and_gate_Res [get_bd_pins and_gate/Res] [get_bd_pins c_addsub_0/CE] [get_bd_pins fifo_a/rd_en] [get_bd_pins fifo_b/rd_en] [get_bd_ports adder_en]
+
+connect_bd_net -net fifo_generator_0_dout [get_bd_pins c_addsub_0/A] [get_bd_pins fifo_a/dout]
+connect_bd_net -net fifo_generator_1_dout [get_bd_pins c_addsub_0/B] [get_bd_pins fifo_b/dout]
+connect_bd_net [get_bd_ports rst] [get_bd_pins fifo_b/srst]
+connect_bd_net [get_bd_ports rst] [get_bd_pins fifo_a/srst]
+
+#-------------------------------------------------------------------------------
+```
+
+Следует обратить внимание на то, что первой строкой идёт загрузка конфигурационного `Tcl` файла с параметрами, на которые далее ссылаются выражения, чтобы достичь целей параметризации. Сам этот загружаемый конфигурационный файл является генерируемым системой сборки из пользовательских `yml` конфигурационных файлов.
+
+В дальнейшем система сборки генерирует целевой файл создания БД, который выглядит так:
+
+```tcl
+#--------------------------------------------------------------------------------
+#
+#   Block design "adder" create script
+#...
+#   This file is automatically generated. Do not edit the file manually.
+#
+#--------------------------------------------------------------------------------
+
+set PROJECT_NAME   adder
+set TOP_NAME       adder
+set DEVICE         xc7a200tfbg676-2
+set BUILD_SRC_DIR  /opt/slon/xilinx/build-system-examples/build/ac701/src
+set SIM_SCRIPT_DIR /opt/slon/xilinx/build-system-examples/build/ac701/syn/sim_script
+
+create_project -f ${PROJECT_NAME}.xpr ..
+set_property part  ${DEVICE} [current_project]
+set_property top ${TOP_NAME} [get_filesets sources_1]
+
+set bd_name    {adder}
+set bd_path    {/opt/slon/xilinx/build-system-examples/build/ac701/bd/adder/adder.srcs/sources_1/bd/adder/adder.bd}
+set bd_wrapper ${PROJECT_NAME}.gen/sources_1/bd/${bd_name}/hdl/${bd_name}_wrapper.v
+
+puts ""
+puts "======== Create block design \"$bd_name\" ========"..
+create_bd_design "${bd_name}"
+open_bd_design ${bd_path}
+
+source {/opt/slon/xilinx/build-system-examples/src/cfg/ac701/bd/adder.tcl}
+
+validate_bd_design
+make_wrapper -files [get_files ${bd_path}] -top
+add_files -norecurse ${bd_wrapper}
+update_compile_order -fileset sources_1
+
+puts ""
+puts "-------- Export simulation for \"$bd_name\" --------"
+set_property top ${bd_name}_wrapper [get_filesets sim_1]
+generate_target simulation [get_files ${bd_path}] -force
+export_simulation -of_objects [get_files ${bd_wrapper}] -simulator questa -absolute_path -force -directory ${SIM_SCRIPT_DIR}/${bd_name}
+.
+#--------------------------------------------------------------------------------
+```
+
+Этот файл помещается в `build/<build-variant-name>/bd/_script`. Путём запуска этого скрипта с помощью САПР `Vivado` осуществляется создание проекта `Vivado`, содержащего данный БД. В дальнейшем, как уже было сказано, на этапе создания основного проекта `Vivado` для текущего сборочного варианта, система сборки подключает созданные таким образом БД в проект.
