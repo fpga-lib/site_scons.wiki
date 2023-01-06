@@ -7,8 +7,11 @@
 #
 #    External Environment
 #
-XILINX_VIVADO = os.environ['XILINX_VIVADO']
-VIVADO        = os.path.join(XILINX_VIVADO, 'bin', 'vivado')
+env['XILINX_VIVADO'] = ... # задаётся в сборочном скрипте, содержит путь к используемой версии Vivado
+env['XILINX_HLS']    = ... # задаётся в сборочном скрипте, содержит путь к используемой версии Vitis_HLS
+
+VIVADO = os.path.join(env['XILINX_VIVADO'], 'bin', 'vivado')
+HLS    = os.path.join(env['XILINX_HLS'], 'bin', 'vitis_hls')
 ```
 
 ### Переменные общего назначения
