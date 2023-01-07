@@ -51,8 +51,6 @@ parameters:
 
     VENDOR_LIB_NAME     : = 'xlib-vv' + XILINX_TOOL_VERSION + '-qs' + QUESTA_TOOL_VERSION
     VENDOR_LIB_PATH     : = os.path.join(MENTOR, 'vendor', VENDOR_LIB_NAME, 'func')
-
-    EXTERNAL_LIB        : = os.environ['EXTERNAL_LIB']
 ```
 
 Из описанных переменных окружения далее строятся все пути к исполняемым файлам внешних инструментов.
@@ -93,7 +91,7 @@ Name            | Description                            | Default value
 ----------------|----------------------------------------|-----
 ROOT_PATH | Корневая директория проекта | os.path.abspath(str(Dir('#')))
 CFG_PATH | Директория текущего сборочного варианта | os.path.abspath(os.curdir)
-SETTINGS_SEARCH_PATH | Список путей, по которым осуществляется поиск конфигурационных файлов во время работы сканера (обработка секции `import` в конфигурационных файлах | env['CFG_PATH']
+CONFIG_SEARCH_PATH | Список путей, по которым осуществляется поиск конфигурационных файлов во время работы сканера (обработка секции `import` в конфигурационных файлах | env['CFG_PATH']
 BUILD_SRC_PATH | Директория, куда помещаются сгенерированные исходные файлы (*.svh, *.tcl) | os.path.join(root_dir, 'build', os.path.basename(cfg_name), 'src')
 BUILD_SYN_PATH | Директория, в которой создаётся исполнительное окружение для синтеза (проект, IP ядра и т.п.) | os.path.join(root_dir, 'build', os.path.basename(cfg_name), 'syn')
 IP_OOC_PATH | Директория для IP ядер, скриптов, библиотеки симуляционных моделей | os.path.join(env['BUILD_SYN_PATH'], 'ip_ooc')
