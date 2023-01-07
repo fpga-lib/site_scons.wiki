@@ -11,33 +11,28 @@ MGLS_LICENSE_FILE    | Путь до файла лицензии симулят�
 QUESTABASE           | Путь до коренной директории используемой версии симулятора |os.path.join(MENTOR, QUESTA_TOOL_VERSION, 'questasim')
 QUESTABIN            | Путь до директории с бинарными файлами симулятора (vlog, vlib, vmap) | os.path.join(QUESTABASE, 'bin')
 QUESTASIM            | Команда (скрипт) для запуска симулятора в графическом режиме         | os.path.join(QUESTABASE, 'linux_x86_64', 'vsim')
+VENDOR_LIB_PATH      | Путь до директории, содержащей скомплированные библиотеки производителя ПЛИС | os.path.join( os.path.dirname(env['QUESTASIM']), 'vendor', 'xlib', 'func')
 
-Обе переменные проверяются при запуске, и если любая из них не определена, сборочная система завершает работу с ошибкой. Определить обе переменные удобно в корневом скрипте `SConstruct`, например:
+Переменные `QUESTABIN`, `QUESTASIM` проверяются при запуске, и если любая из них не определена, сборочная система завершает работу с ошибкой.  Переменная `VENDOR_LIB_PATH` так же проверяется на наличие, и если не определена, то ей присваивается значение по умолчанию.
+
+Определить переменные удобно в сборочном скрипте, например:
 
 ```python
 #-------------------------------------------------------------------------------
 #
 #    Environment
 #
-MENTOR = os.environ['MENTOR']
-
-envx = Environment() #( tools = {} )
-
-envx['ENV']['PATH']    = os.environ['PATH']
-envx['ENV']['CAD']     = os.environ['CAD']
-envx['ENV']['DISPLAY'] = os.environ['DISPLAY']
-envx['ENV']['HOME']    = os.environ['HOME']
-envx['QUESTABIN']      = os.path.join(MENTOR, 'questa', 'questasim', 'bin')
-envx['QUESTASIM']      = os.path.join(MENTOR, 'questa.sh')
-```
-
-В данном примере запуск инструмента в графическом режиме осуществляется с помощью скрипта `questa.sh` приблизительно такого содержания:
-
-```
-#!/bin/sh
-
-export MGLS_LICENSE_FILE=<path-to-license-file>
-<path-to-bin-dir>/vsim $@
+envx['ENV']['DISPLAY']            = os.environ['DISPLAY']
+envx['ENV']['HOME']               = os.environ['HOME']
+envx['ENV']['XILINX']             = env.XILINX
+envx['ENV']['MENTOR']             = env.MENTOR
+envx['ENV']['MGLS_LICENSE_FILE']  = env.MGLS_LICENSE_FILE
+envx['ENV']['XILINX_VIVADO']      = env.XILINX_VIVADO
+envx['XILINX_VIVADO']             = env.XILINX_VIVADO
+envx['XILINX_HLS']                = env.XILINX_HLS
+envx['QUESTABIN']                 = env.QUESTABIN
+envx['QUESTASIM']                 = env.QUESTASIM
+envx['VENDOR_LIB_PATH']           = env.VENDOR_LIB_PATH
 ```
 
 ### Вспомогательный командный скрипт
