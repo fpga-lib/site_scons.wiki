@@ -35,6 +35,57 @@ envx['QUESTASIM']                 = env.QUESTASIM
 envx['VENDOR_LIB_PATH']           = env.VENDOR_LIB_PATH
 ```
 
+где `env` — объект с параметрами, получаемый:
+
+```python
+env = import_config('env.yml')
+```
+
+а конфигурационный файл `env.yml` представляет собой нечто подобное:
+
+```yaml
+#
+#   env.yml
+#
+parameters:
+    XILINX              : = os.environ['XILINX']
+    MENTOR              : = os.environ['MENTOR']
+
+    XILINX_TOOL_VERSION : '2021.2'
+    QUESTA_TOOL_VERSION : '2021.1'
+
+    XILINX_VIVADO       : = os.path.join(XILINX, 'Vivado', XILINX_TOOL_VERSION)
+    XILINX_HLS          : = os.path.join(XILINX, 'Vitis_HLS', XILINX_TOOL_VERSION)
+
+    MGLS_LICENSE_FILE   : = os.path.join(MENTOR, 'license.dat')
+    QUESTABASE          : = os.path.join(MENTOR, QUESTA_TOOL_VERSION, 'questasim')
+    QUESTABIN           : = os.path.join(QUESTABASE, 'bin')
+    QUESTASIM           : = os.path.join(QUESTABASE, 'linux_x86_64', 'vsim')
+
+    VENDOR_LIB_NAME     : = 'xlib-vv' + XILINX_TOOL_VERSION + '-qs' + QUESTA_TOOL_VERSION
+    VENDOR_LIB_PATH     : = os.path.join(MENTOR, 'vendor', VENDOR_LIB_NAME, 'func')
+
+    EXTERNAL_LIB        : = os.environ['EXTERNAL_LIB']
+```
+
+Директория, на которую указывает `VENDOR_LIB_PATH`, должна содержать следующий перечень библиотек:
+
+```
+.
+├── secureip
+├── simprims_ver
+├── unifast
+├── unifast_ver
+├── unimacro
+├── unimacro_ver
+├── unisim
+├── unisims_ver
+├── xilinx_vip
+└── xpmlib
+```
+
+Из описанных переменных окружения далее строятся все пути к исполняемым файлам внешних инструментов.
+
 ### Вспомогательный командный скрипт
 
 Симулятор используется в non-project режиме и управляется из консоли (transcript window). Доступные действия:
@@ -48,10 +99,6 @@ envx['VENDOR_LIB_PATH']           = env.VENDOR_LIB_PATH
 
 ### Переменные общего назначения
 
-```python
-root_dir = str(env.Dir('#'))
-cfg_name = os.path.abspath(os.curdir)
-```
 Name                 | Description                            | Default value
 ---------------------|----------------------------------------|-----
 TESTBENCH_NAME       | Имя модуля тестбенча |'top_tb'
@@ -65,10 +112,11 @@ SIM_SCRIPT_SUFFIX    | расширение файлов скриптов сим
 
 Name                 | Description                             | Default value
 ---------------------|-----------------------------------------|-----
-VLOGCOM              | компилятор языка `Verilog/SystemVerilog`| os.path.join(QUESTA, 'vlog')
-VLIBCOM              | утилита создания библиотеки | os.path.join(QUESTA, 'vlib')
-VMAPCOM              | утилита, выполняющая отображение логического имени библиотеки на физический файл | os.path.join(QUESTA, 'vmap')
-VSIMCOM              | симулятор | os.path.join(QUESTA, 'vsim')
+VLOGCOM              | компилятор языка `Verilog/SystemVerilog`| os.path.join(env['QUESTABIN'], 'vlog')
+VCOMCOM              | компилятор языка `VHDL`                 | os.path.join(env['QUESTABIN'], 'vcom')
+VLIBCOM              | утилита создания библиотеки | os.path.join(env['QUESTABIN'], 'vlib')
+VMAPCOM              | утилита, выполняющая отображение логического имени библиотеки на физический файл | os.path.join(env['QUESTABIN'], 'vmap')
+VSIMCOM              | симулятор | os.path.join(env['QUESTABIN'], 'vsim')
 VERBOSE              | управляет печатью команд при запуске целей на сборку | True       
 VLOG_FLAGS           | опции комиплятора языков `Verilog/SystemVerilog` | ' -incr -sv -mfcu'
 VLOG_OPTIMIZATION    | опции оптимизации компилятора языков `Verilog/SystemVerilog` | ' -O5'
