@@ -49,7 +49,7 @@ git clone --branch=<branch-name> https://github.com/fpga-lib/vivado-boilerplate.
 git submodule update --init --recursive
 ```
 
-Помимо этого существует [более развитый пример](https://github.com/fpga-lib/build-system-examples/tree/dev), существенно лучше подходящий для рабочих проектов. [Подробное описание примера](https://github.com/fpga-lib/build-system-examples/wiki/FPGA-SCons-Build-System-Examples).
+Помимо этого существует [более развитый пример](https://github.com/fpga-lib/build-system-examples/tree/dev), значительно лучше подходящий для рабочих проектов. [Подробное описание примера](https://github.com/fpga-lib/build-system-examples/wiki/FPGA-SCons-Build-System-Examples).
 
 ## Структура проекта
 
