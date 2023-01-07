@@ -121,11 +121,12 @@ $MENTOR_QUESTA/vlog -work xpmlib -64 -sv -O5 -mfcu \
 Name                 | Description                            | Default value
 ---------------------|----------------------------------------|-----
 TESTBENCH_NAME       | Имя модуля тестбенча |'top_tb'
-CFG_NAME             | имя текущего варианта | cfg_name
-IP_SIMLIB_NAME       | имя библиотеки симуляционных моделей IP ядер | 'ipsimlib'
-SIM_WORKLIB_NAME     | имя рабочей симуляционной библиотеки проекта | 'wlib'
-SIM_CMD_SCRIPT       | путь к скрипту поддержки работы симулятора `questa.sh` | os.path.abspath(search_file('questa.tcl', root_dir))
-SIM_SCRIPT_SUFFIX    | расширение файлов скриптов симулятора | 'do'
+SIMLIB_NAME          | Имя директории для библиотек симуляционных моделей IP ядер, блочных дизайнов и т.п. | 'sim_lib'
+SIMLIB_PATH          | Путь до директории для библиотек симуляционных моделей IP ядер, блочных дизайнов и т.п.|       os.path.join(env['BUILD_SYN_PATH'], env['SIMLIB_NAME'])
+SIM_WORKLIB_NAME     | Имя рабочей библиотеки | 'wlib'
+SIM_INC_PATH         | Список путей поиска заголовочных файлов при запуске симулятора | ''
+BUILD_SIM_PATH       | путь, по которому формируется исполнительное окружение для выполнения задач моделирования | os.path.join(root_dir, 'build', os.path.basename(cfg_name), 'sim')
+
 
 ### Внешние инструменты
 
@@ -137,7 +138,8 @@ VLIBCOM              | утилита создания библиотеки | os
 VMAPCOM              | утилита, выполняющая отображение логического имени библиотеки на физический файл | os.path.join(env['QUESTABIN'], 'vmap')
 VSIMCOM              | симулятор | os.path.join(env['QUESTABIN'], 'vsim')
 VERBOSE              | управляет печатью команд при запуске целей на сборку | True       
-VLOG_FLAGS           | опции комиплятора языков `Verilog/SystemVerilog` | ' -incr -sv -mfcu'
+VLOG_FLAGS           | опции компилятора языков `Verilog/SystemVerilog` | ' -incr -sv -mfcu'
+VCOM_FLAGS           | опции компилятора языка `VHDL` | ' -64 -93'
 VLOG_OPTIMIZATION    | опции оптимизации компилятора языков `Verilog/SystemVerilog` | ' -O5'
 env['VOPT_FLAGS']    | опции `vopt` | ''
 
@@ -147,15 +149,6 @@ env['VOPT_FLAGS']    | опции `vopt` | ''
 if 'vivado' in env['TOOLS']:
     env['VOPT_FLAGS'] = ' glbl'
 ```
-
-### Директории и пути
-
-Name            | Description                            | Default value
-----------------|----------------------------------------|-----
-SIM_INC_PATH         | список путей для поиска включаемых файлов | ''
-BUILD_SIM_PATH       | путь, по которому формируется исполнительное окружение для выполнения задач моделирования | os.path.join(root_dir, 'build', os.path.basename(cfg_name), 'sim')
-IP_SIMLIB_PATH       | путь к библиотеке симуляционных моделей IP ядер | os.path.join(env['IP_OOC_PATH'], env['IP_SIMLIB_NAME'])
-IP_SIM_SRC_LIST_PATH | путь к вспомогательным файлам, содержащим перечни файлов с симуляционными моделями IP ядер | os.path.join(root_dir, 'site_scons', 'ip_simsrc_list_xilinx')
 
 ## Builders
 
