@@ -2,16 +2,70 @@
 
 ## Environment variables
 
+Переменные сборочного и исполнительно окружения удобно задать в сборочном скрипте:
+
 ```python
 #-------------------------------------------------------------------------------
 #
-#    External Environment
+#    Environment
 #
-env['XILINX_VIVADO'] = ... # задаётся в сборочном скрипте, содержит путь к используемой версии Vivado
-env['XILINX_HLS']    = ... # задаётся в сборочном скрипте, содержит путь к используемой версии Vitis_HLS
+envx['ENV']['DISPLAY']            = os.environ['DISPLAY']
+envx['ENV']['HOME']               = os.environ['HOME']
+envx['ENV']['XILINX']             = env.XILINX
+envx['ENV']['MENTOR']             = env.MENTOR
+envx['ENV']['MGLS_LICENSE_FILE']  = env.MGLS_LICENSE_FILE
+envx['ENV']['XILINX_VIVADO']      = env.XILINX_VIVADO
+envx['XILINX_VIVADO']             = env.XILINX_VIVADO
+envx['XILINX_HLS']                = env.XILINX_HLS
+envx['QUESTABIN']                 = env.QUESTABIN
+envx['QUESTASIM']                 = env.QUESTASIM
+envx['VENDOR_LIB_PATH']           = env.VENDOR_LIB_PATH
+```
 
+где `env` — объект с параметрами, получаемый:
+
+```python
+env = import_config('env.yml')
+```
+
+а конфигурационный файл `env.yml` представляет собой нечто подобное:
+
+```yaml
+#
+#   env.yml
+#
+parameters:
+    XILINX              : = os.environ['XILINX']
+    MENTOR              : = os.environ['MENTOR']
+
+    XILINX_TOOL_VERSION : '2021.2'
+    QUESTA_TOOL_VERSION : '2021.1'
+
+    XILINX_VIVADO       : = os.path.join(XILINX, 'Vivado', XILINX_TOOL_VERSION)
+    XILINX_HLS          : = os.path.join(XILINX, 'Vitis_HLS', XILINX_TOOL_VERSION)
+
+    MGLS_LICENSE_FILE   : = os.path.join(MENTOR, 'license.dat')
+    QUESTABASE          : = os.path.join(MENTOR, QUESTA_TOOL_VERSION, 'questasim')
+    QUESTABIN           : = os.path.join(QUESTABASE, 'bin')
+    QUESTASIM           : = os.path.join(QUESTABASE, 'linux_x86_64', 'vsim')
+
+    VENDOR_LIB_NAME     : = 'xlib-vv' + XILINX_TOOL_VERSION + '-qs' + QUESTA_TOOL_VERSION
+    VENDOR_LIB_PATH     : = os.path.join(MENTOR, 'vendor', VENDOR_LIB_NAME, 'func')
+
+    EXTERNAL_LIB        : = os.environ['EXTERNAL_LIB']
+```
+
+Из описанных переменных окружения далее строятся все пути к исполняемым файлам внешних инструментов.
+
+```python
+#-------------------------------------------------------------------------------
+#
+#    Tool 'vivado'
+#
+...
 VIVADO = os.path.join(env['XILINX_VIVADO'], 'bin', 'vivado')
 HLS    = os.path.join(env['XILINX_HLS'], 'bin', 'vitis_hls')
+...
 ```
 
 ### Переменные общего назначения
