@@ -64,8 +64,6 @@ parameters:
 
     VENDOR_LIB_NAME     : = 'xlib-vv' + XILINX_TOOL_VERSION + '-qs' + QUESTA_TOOL_VERSION
     VENDOR_LIB_PATH     : = os.path.join(MENTOR, 'vendor', VENDOR_LIB_NAME, 'func')
-
-    EXTERNAL_LIB        : = os.environ['EXTERNAL_LIB']
 ```
 
 Директория, на которую указывает `VENDOR_LIB_PATH`, должна содержать следующий перечень библиотек:
@@ -98,9 +96,9 @@ MENTOR_QUESTA=<path-to-questa-bin-dir>
 XILINX_VIVADO=<path-to-xilinx-home>/Vivado/<version-number>
 
 $MENTOR_QUESTA/vlog -work xpmlib -64 -sv -O5 -mfcu \
- $XILINX_VIVADO/data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv \
- $XILINX_VIVADO/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv \
- $XILINX_VIVADO/data/ip/xpm/xpm_fifo/hdl/xpm_fifo.sv
+$XILINX_VIVADO/data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv \
+$XILINX_VIVADO/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv \
+$XILINX_VIVADO/data/ip/xpm/xpm_fifo/hdl/xpm_fifo.sv
 ```
 
 Из описанных переменных окружения далее строятся все пути к исполняемым файлам внешних инструментов.
@@ -156,10 +154,10 @@ if 'vivado' in env['TOOLS']:
 
 ***
 
-### `IpSimLib`
+### `SimLib`
 <ins>True builder</ins> 
 
-Осуществляет создание симуляционной библиотеки, отображение логического имени на физический файл, компиляцию симуляционных моделей IP ядер из скриптов компиляции, созданных с помощью команды `export_simulation` Vivado.
+Осуществляет создание симуляционной библиотеки, отображение логического имени на физический файл, компиляцию симуляционных моделей IP ядер, блочных дизайнов и т.п. из скриптов компиляции, созданных с помощью команды `export_simulation` САПР `Vivado`.
 
 ***
 
