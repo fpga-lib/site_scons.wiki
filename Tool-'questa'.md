@@ -83,6 +83,25 @@ parameters:
 ├── xilinx_vip
 └── xpmlib
 ```
+Указанный перечень библиотек, кроме `xpmlib` может быть создан путём запуска в консоли `Vivado` команды:
+
+```tcl
+compile_simlib -force -language verilog -language vhdl -dir <path-to-target-dir> -simulator questa -simulator_exec_path <path-to-simulator-bin-dir> -library all -family all -no_ip_compile
+```
+
+`xpmlib` можно создать с помощью shell скрипта:
+
+```bash
+#!/bin/sh
+
+MENTOR_QUESTA=<path-to-questa-bin-dir>
+XILINX_VIVADO=<path-to-xilinx-home>/Vivado/<version-number>
+
+$MENTOR_QUESTA/vlog -work xpmlib -64 -sv -O5 -mfcu \
+ $XILINX_VIVADO/data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv \
+ $XILINX_VIVADO/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv \
+ $XILINX_VIVADO/data/ip/xpm/xpm_fifo/hdl/xpm_fifo.sv
+```
 
 Из описанных переменных окружения далее строятся все пути к исполняемым файлам внешних инструментов.
 
